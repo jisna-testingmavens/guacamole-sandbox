@@ -1,0 +1,49 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: guacamole-web
+spec:
+  type: ClusterIP
+  ports:
+    - port: 8080
+      targetPort: 8080
+  selector:
+    app: guacamole-web
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: guacamole-web
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: guacamole-web
+  template:
+    metadata:
+      labels:
+        app: guacamole-web
+    spec:
+      containers:
+      - name: guacamole
+        image: guacamole/guacamole:latest
+        ports:
+        - containerPort: 8080
+        env:
+        - name: GUACD_HOSTNAME
+          value: "guacd"
+        - name: GUACD_PORT
+          value: "4822"
+        - name: POSTGRESQL_HOSTNAME
+          value: "postgres"
+        - name: POSTGRESQL_PORT
+          value: "5432"
+        - name: POSTGRESQL_DATABASE
+          value: "guacamole_db"
+        - name: POSTGRESQL_USERNAME
+          value: "guacamole_user"
+        - name: POSTGRESQL_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: guacamole-db-secret
+              key: POSTGRESQL_PASSWORD
